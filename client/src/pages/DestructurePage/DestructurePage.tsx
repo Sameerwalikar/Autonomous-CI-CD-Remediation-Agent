@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import logoSrc from '../../assets/logo.png';
+import { AutoRemedMark } from '../../components/SyntraHero/SyntraHero';
 import cdArchImg from '../../assets/cd_architecture.png';
 import './DestructurePage.css';
 
@@ -38,9 +38,9 @@ export default function DestructurePage() {
       <nav className="dest-nav">
         <div className="dest-nav__brand" onClick={() => navigate('/')} role="button" tabIndex={0}>
           <div className="dest-nav__logo-container">
-            <img src={logoSrc} alt="EasyOps Logo" className="dest-nav__logo" />
+            <AutoRemedMark className="size-9" />
           </div>
-          <span className="dest-nav__title">EasyOps</span>
+          <span className="dest-nav__title">AutoRemed</span>
         </div>
         <div className="dest-nav__links">
           <button 
@@ -70,7 +70,7 @@ export default function DestructurePage() {
             INSIDE THE <span className="text-primary">ENGINE</span>
           </h1>
           <p className="dest-hero__subtitle">
-            A deep dive into how EasyOps parses, processes, and deploys high-fidelity fixes across complex architectures.
+            A deep dive into how AutoRemed parses, processes, and deploys high-fidelity fixes across complex architectures.
           </p>
         </div>
       </section>
@@ -275,7 +275,7 @@ export default function DestructurePage() {
                     </div>
                   </div>
                   <p className="pt-4 border-t border-outline-variant/20 italic text-sm">
-                    This decoupling ensures that EasyOps remains the central orchestration brain, while the cloud providers act merely as the execution endpoints.
+                    This decoupling ensures that AutoRemed remains the central orchestration brain, while the cloud providers act merely as the execution endpoints.
                   </p>
                 </div>
               </div>

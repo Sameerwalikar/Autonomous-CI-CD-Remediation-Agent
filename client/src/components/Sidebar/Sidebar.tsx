@@ -1,7 +1,7 @@
 import React from 'react';
 import { NavLink, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import logoSrc from '../../assets/logo.png';
+import { AutoRemedMark } from '../SyntraHero/SyntraHero';
 import './Sidebar.css';
 
 interface SidebarProps {
@@ -24,11 +24,11 @@ const Sidebar: React.FC<SidebarProps> = ({ isCollapsed, onToggle }) => {
     <aside className={`sidebar ${isCollapsed ? 'sidebar--collapsed' : ''}`}>
       <div className="sidebar__header">
         <div className="sidebar__brand-container">
-          <Link to="/" className="sidebar__brand group" title={isCollapsed ? "EasyOps" : ""}>
+          <Link to="/" className="sidebar__brand group" title={isCollapsed ? "AutoRemed" : ""}>
             <div className="sidebar__logo-wrapper">
-              <img src={logoSrc} alt="EasyOps Logo" className="sidebar__logo-img" />
+              <AutoRemedMark className="size-8" />
             </div>
-            {!isCollapsed && <span className="sidebar__brand-name">EasyOps</span>}
+            {!isCollapsed && <span className="sidebar__brand-name">AutoRemed</span>}
           </Link>
         </div>
 

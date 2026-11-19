@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import logoSrc from '../../assets/logo.png';
+import { AutoRemedMark } from '../../components/SyntraHero/SyntraHero';
 import './AboutUsPage.css';
 
 export default function AboutUsPage() {
@@ -14,9 +14,9 @@ export default function AboutUsPage() {
       <nav className="about-nav">
         <div className="about-nav__brand" onClick={() => navigate('/')} role="button" tabIndex={0}>
           <div className="about-nav__logo-container">
-            <img src={logoSrc} alt="EasyOps Logo" className="about-nav__logo" />
+            <AutoRemedMark className="size-9" />
           </div>
-          <span className="about-nav__title">EasyOps</span>
+          <span className="about-nav__title">AutoRemed</span>
         </div>
         <div className="about-nav__links">
           <button 
@@ -53,7 +53,7 @@ export default function AboutUsPage() {
             REDEFINING <span className="text-primary">DEVOPS</span>
           </h1>
           <p className="about-hero__subtitle">
-            EasyOps was built on the core belief that developers shouldn't be bogged down by recurring pipeline failures and repetitive architectural boilerplate.
+            AutoRemed was built on the core belief that developers shouldn't be bogged down by recurring pipeline failures and repetitive architectural boilerplate.
           </p>
         </div>
       </section>

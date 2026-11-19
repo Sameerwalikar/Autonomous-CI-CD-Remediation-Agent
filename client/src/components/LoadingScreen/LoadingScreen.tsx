@@ -1,5 +1,5 @@
 import React from 'react';
-import logoSrc from '../../assets/logo.png';
+import { AutoRemedMark } from '../SyntraHero/SyntraHero';
 import './LoadingScreen.css';
 
 const LoadingScreen: React.FC = () => (
@@ -7,7 +7,7 @@ const LoadingScreen: React.FC = () => (
     <div className="flex flex-col items-center">
       <div className="loading-screen__logo-container">
         <div className="loading-screen__logo-bg" />
-        <img src={logoSrc} alt="EasyOps Logo" className="loading-screen__logo" />
+        <AutoRemedMark className="loading-screen__logo" />
       </div>
       <div className="loading-screen__bar">
         <div className="loading-screen__progress" />

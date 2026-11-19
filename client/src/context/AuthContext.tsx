@@ -30,7 +30,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setUser({
         id: 'demo-user',
         login: 'interviewer-demo',
-        name: 'EasyOps Demo',
+        name: 'AutoRemed Demo',
         email: '',
         avatar_url: '',
       });

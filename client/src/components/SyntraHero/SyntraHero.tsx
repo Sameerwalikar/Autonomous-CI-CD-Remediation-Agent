@@ -2287,7 +2287,7 @@ const Hero = ({
 };
 
 // ───── AutoRemed Brand Mark (Navbar) ─────
-const AutoRemedMark = (props: SVGProps<SVGSVGElement>) => {
+export const AutoRemedMark = (props: SVGProps<SVGSVGElement>) => {
   const uid = useId().replace(/[^\w-]/g, '');
   return (
     <svg viewBox="-27 -27 54 54" aria-hidden {...props}>
