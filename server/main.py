@@ -86,7 +86,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="DevOps Agent API",
-    description="Autonomous CI fixer and PR reviewer powered by GPT-4o",
+    description="Autonomous CI fixer and PR reviewer powered by DeepSeek",
     version="0.1.0",
     lifespan=lifespan,
 )

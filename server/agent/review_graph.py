@@ -7,7 +7,7 @@ Graph:  fetch_pr_files → rsi_enrich → fetch_file_contents
 - fetch_pr_files:      GitHub API — changed files list + patches + PR head SHA
 - rsi_enrich:          RSI queries — role, symbols, imports, blast radius
 - fetch_file_contents: GitHub API — full file content at PR head SHA
-- generate_review:     GPT-4o-mini — scored JSON review
+- generate_review:     DeepSeek V4 Pro — scored JSON review
 - post_review_comment: Format and post scored comment to PR
 
 Also exports run_pr_fix() for the Telegram-triggered "Request Fix" flow.
@@ -351,7 +351,7 @@ async def fetch_file_contents(state: ReviewState) -> dict:
 
 
 async def generate_review(state: ReviewState) -> dict:
-    """Generate scored code review with GPT-4o-mini.
+    """Generate scored code review with DeepSeek.
 
     Context sent to LLM:
     - repo_summary        (project overview)
@@ -394,7 +394,7 @@ async def generate_review(state: ReviewState) -> dict:
         len(repo_summary_str), len(files_str), len(diff_str),
         len(rsi_str), len(state.get("import_graph_context", "")),
     )
-    logger.info("[review_gen] Sending to GPT-4o-mini...")
+    logger.info("[review_gen] Sending to %s...", llm.model_name)
 
     try:
         response = await llm.ainvoke([
@@ -624,7 +624,7 @@ async def run_pr_review(
         "fetch_pr_files":      "Fetching PR changed files via GitHub API",
         "rsi_enrich":          "RSI: role, symbols, imports, blast radius",
         "fetch_file_contents": "Fetching full file contents at PR head",
-        "generate_review":     "Generating scored review with GPT-4o-mini",
+        "generate_review":     "Generating scored review with DeepSeek",
         "post_review_comment": "Posting scored comment to PR",
     }
 

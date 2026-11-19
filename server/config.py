@@ -8,16 +8,20 @@ from functools import lru_cache
 
 
 class Settings(BaseSettings):
-    # ── OpenAI ──────────────────────────────────────
-    openai_api_key: str = ""
+    # ── DeepSeek (OpenAI-compatible API) ────────────
+    deepseek_api_key: str = ""
+    deepseek_base_url: str = "https://api.deepseek.com/v1"
 
-    # ── Model IDs ────────────────────
-    # Coding / fix generation  →  gpt-4o
-    coding_model_id: str = "gpt-4o"
-    # Deep reasoning / PR review  →  gpt-4o-mini
-    reasoning_model_id: str = "gpt-4o-mini"
-    # Fast / cheap tasks (symbol extraction)  →  gpt-4o-mini
-    fast_model_id: str = "gpt-4o-mini"
+    # ── Model IDs ───────────────────────────────────
+    # Coding / fix generation  →  deepseek-flash
+    coding_model_id: str = "deepseek-flash"
+    # Deep reasoning / PR review  →  deepseek-v4-pro
+    reasoning_model_id: str = "deepseek-v4-pro"
+    # Fast / cheap tasks (memory distillation)  →  deepseek-flash
+    fast_model_id: str = "deepseek-flash"
+
+    # ── Local Embeddings (pgvector 1024-dim) ────────
+    embedding_model: str = "BAAI/bge-large-en-v1.5"
 
     # ── GitHub OAuth ────────────────────────────────────
     github_client_id: str = ""

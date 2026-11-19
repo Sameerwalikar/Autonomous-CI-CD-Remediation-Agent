@@ -1,80 +1,67 @@
 """
-Embedding client for OpenAI text-embedding-3-small.
-No local model needed — calls the OpenAI embeddings endpoint.
+Local embedding client powered by FastEmbed (ONNX Runtime).
+Uses BAAI/bge-large-en-v1.5 (1024-dim) — free, offline-capable, and
+directly compatible with the pgvector vector(1024) HNSW schema.
 """
 
+import asyncio
 import logging
-from typing import Union
+import threading
+from functools import lru_cache
 
-import httpx
 from config import get_settings
 
 logger = logging.getLogger("devops_agent.memory.embedder")
 
-# OpenAI text-embedding-3-small (native)
-EMBEDDING_MODEL = "text-embedding-3-small"
+DEFAULT_EMBEDDING_MODEL = "BAAI/bge-large-en-v1.5"
 EMBEDDING_DIMENSIONS = 1024
 
+_embed_lock = threading.Lock()
 
-async def embed_text(text: str) -> list[float]:
-    """
-    Generate a 1024-dim embedding for a single text string
-    using text-embedding-3-small.
-    """
-    settings = get_settings()
 
-    if not settings.openai_api_key:
-        raise RuntimeError("OPENAI_API_KEY is required for embeddings")
+def get_embedding_model_name() -> str:
+    """Return the configured local embedding model identifier."""
+    return get_settings().embedding_model or DEFAULT_EMBEDDING_MODEL
 
-    # OpenAI native /v1/embeddings endpoint
-    url = "https://api.openai.com/v1/embeddings"
-    headers = {
-        "Authorization": f"Bearer {settings.openai_api_key}",
-        "Content-Type": "application/json",
-    }
-    payload = {
-        "model": EMBEDDING_MODEL,
-        "input": text[:8000],  # chunk to stay under context limits safely
-        "dimensions": EMBEDDING_DIMENSIONS,
-    }
 
-    async with httpx.AsyncClient(timeout=30) as client:
-        resp = await client.post(url, json=payload, headers=headers)
+@lru_cache(maxsize=1)
+def _get_embedder(model_name: str):
+    """Lazily load and cache the FastEmbed TextEmbedding model."""
+    from fastembed import TextEmbedding
 
-        if resp.status_code != 200:
-            logger.error(
-                "Embedding API error %d: %s",
-                resp.status_code,
-                resp.text[:500],
-            )
-            raise RuntimeError(f"Embedding API returned {resp.status_code}")
+    logger.info("Loading local embedding model: %s", model_name)
+    return TextEmbedding(model_name=model_name)
 
-        data = resp.json()
 
-    # OpenAI-compatible format: { data: [{ embedding: [...] }] }
-    embedding = data["data"][0]["embedding"]
-
-    # Validate dimensions
-    if len(embedding) != EMBEDDING_DIMENSIONS:
+def _normalize_dim(vector: list[float]) -> list[float]:
+    if len(vector) != EMBEDDING_DIMENSIONS:
         logger.warning(
             "Expected %d dimensions, got %d — truncating/padding",
             EMBEDDING_DIMENSIONS,
-            len(embedding),
+            len(vector),
         )
-        embedding = embedding[:EMBEDDING_DIMENSIONS]
-        while len(embedding) < EMBEDDING_DIMENSIONS:
-            embedding.append(0.0)
+        vector = vector[:EMBEDDING_DIMENSIONS]
+        while len(vector) < EMBEDDING_DIMENSIONS:
+            vector.append(0.0)
+    return vector
 
-    return embedding
+
+def _embed_sync(texts: list[str]) -> list[list[float]]:
+    model_name = get_embedding_model_name()
+    with _embed_lock:
+        embedder = _get_embedder(model_name)
+        raw_vectors = list(embedder.embed([t[:8000] for t in texts]))
+    return [_normalize_dim([float(x) for x in vec]) for vec in raw_vectors]
+
+
+async def embed_text(text: str) -> list[float]:
+    """Generate a 1024-dim embedding for a single text string locally."""
+    vectors = await asyncio.to_thread(_embed_sync, [text])
+    return vectors[0]
 
 
 async def embed_texts(texts: list[str]) -> list[list[float]]:
-    """
-    Batch embed multiple texts. Calls the API once per text.
-    For high-volume use, consider batching at the API level.
-    """
-    results = []
-    for text in texts:
-        emb = await embed_text(text)
-        results.append(emb)
-    return results
+    """Batch embed multiple texts locally in a worker thread."""
+    if not texts:
+        return []
+    return await asyncio.to_thread(_embed_sync, texts)

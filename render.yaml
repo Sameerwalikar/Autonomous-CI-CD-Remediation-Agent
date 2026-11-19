@@ -24,14 +24,18 @@ services:
         sync: false
       - key: WEBHOOK_BASE_URL
         sync: false
-      - key: OPENAI_API_KEY
+      - key: DEEPSEEK_API_KEY
         sync: false
+      - key: DEEPSEEK_BASE_URL
+        value: https://api.deepseek.com/v1
       - key: CODING_MODEL_ID
-        value: gpt-4o
+        value: deepseek-flash
       - key: REASONING_MODEL_ID
-        value: gpt-4o-mini
+        value: deepseek-v4-pro
       - key: FAST_MODEL_ID
-        value: gpt-4o-mini
+        value: deepseek-flash
+      - key: EMBEDDING_MODEL
+        value: BAAI/bge-large-en-v1.5
       - key: GITHUB_CLIENT_ID
         sync: false
       - key: GITHUB_CLIENT_SECRET

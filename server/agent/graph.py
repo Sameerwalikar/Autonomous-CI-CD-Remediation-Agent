@@ -6,8 +6,9 @@ Graph:  parse_event → rsi_context_build → safety_precheck → memory_recall
                     → [open_pr | END]
 
 Models:
-  generate_fix → GPT-4o              (coding_model_id)
-  get_reasoning_llm exported for review_graph.py
+  generate_fix → deepseek-flash   (coding_model_id)
+  reasoning    → deepseek-v4-pro  (reasoning_model_id, exported for review_graph.py)
+  fast         → deepseek-flash   (fast_model_id)
 """
 
 import difflib
@@ -37,29 +38,32 @@ MAX_FILES_TO_INVESTIGATE = 8
 # LLM factories
 # ─────────────────────────────────────────────────────────
 
-def _openai_client(model_id: str, temperature: float, max_tokens: int) -> ChatOpenAI:
+def _deepseek_client(model_id: str, temperature: float, max_tokens: int) -> ChatOpenAI:
     settings = get_settings()
+    if not settings.deepseek_api_key:
+        raise RuntimeError("DEEPSEEK_API_KEY is required for DeepSeek LLM calls")
     return ChatOpenAI(
         model=model_id,
-        api_key=settings.openai_api_key,
+        api_key=settings.deepseek_api_key,
+        base_url=settings.deepseek_base_url,
         temperature=temperature,
         max_tokens=max_tokens,
     )
 
 
 def get_coding_llm() -> ChatOpenAI:
-    """GPT-4o — CI fix generation."""
-    return _openai_client(get_settings().coding_model_id, temperature=0.2, max_tokens=4096)
+    """DeepSeek Flash — CI fix generation."""
+    return _deepseek_client(get_settings().coding_model_id, temperature=0.2, max_tokens=4096)
 
 
 def get_reasoning_llm() -> ChatOpenAI:
-    """GPT-4o-mini — PR review. Exported for review_graph.py."""
-    return _openai_client(get_settings().reasoning_model_id, temperature=0.6, max_tokens=8192)
+    """DeepSeek V4 Pro — PR review & deep reasoning. Exported for review_graph.py."""
+    return _deepseek_client(get_settings().reasoning_model_id, temperature=0.6, max_tokens=8192)
 
 
 def get_fast_llm() -> ChatOpenAI:
-    """GPT-4o-mini — cheap/fast auxiliary tasks."""
-    return _openai_client(get_settings().fast_model_id, temperature=0.1, max_tokens=1024)
+    """DeepSeek Flash — fast auxiliary tasks."""
+    return _deepseek_client(get_settings().fast_model_id, temperature=0.1, max_tokens=1024)
 
 
 # ─────────────────────────────────────────────────────────
@@ -547,7 +551,7 @@ _MAX_CONTEXT_ITERATIONS = 3  # max extra fetch rounds before forcing generate_fi
 
 
 async def request_context(state: AgentState) -> dict:
-    """Ask GPT-4o-mini whether more file context is needed.
+    """Ask the reasoning LLM (DeepSeek) whether more file context is needed.
 
     Builds a navigation map of available importers/imports and asks the LLM
     to either declare it has enough context or name specific files it needs.
@@ -1216,7 +1220,7 @@ def _step_description(node: str) -> str:
         "fetch_files":           "Fetching changed file contents from GitHub",
         "request_context":       "LLM deciding if additional file context is needed",
         "fetch_requested_files": "Fetching additional files requested by LLM",
-        "generate_fix":          "Generating fix with GPT-4o",
+        "generate_fix":          "Generating fix with DeepSeek",
         "apply_fix":             "Patching original files with LLM's search-and-replace changes",
         "post_fix_safety_check": "Post-generation safety check",
         "open_pr":               "Pushing fix branch and opening Pull Request",

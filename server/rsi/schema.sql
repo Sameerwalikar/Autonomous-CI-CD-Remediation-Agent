@@ -196,6 +196,7 @@ CREATE TABLE IF NOT EXISTS agent_memory (
     pr_url          TEXT DEFAULT '',
     pr_number       INTEGER,
     language        TEXT DEFAULT '',
+    embedding_model TEXT NOT NULL DEFAULT '',
     embedding       vector(1024) NOT NULL,
     hit_count       INTEGER DEFAULT 0,
     last_hit_at     TIMESTAMPTZ,
@@ -249,6 +250,18 @@ BEGIN
         CREATE INDEX IF NOT EXISTS idx_agent_memory_embedding
             ON agent_memory USING hnsw (embedding vector_cosine_ops);
     END IF;
+EXCEPTION WHEN others THEN NULL;
+END;
+$$;
+
+-- ─────────────────────────────────────────────────────────
+-- Migration: track embedding_model on agent_memory
+-- Existing OpenAI rows default to '' and are excluded from
+-- local BGE cosine search until re-embedded.
+-- ─────────────────────────────────────────────────────────
+DO $$
+BEGIN
+    ALTER TABLE agent_memory ADD COLUMN IF NOT EXISTS embedding_model TEXT NOT NULL DEFAULT '';
 EXCEPTION WHEN others THEN NULL;
 END;
 $$;

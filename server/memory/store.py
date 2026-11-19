@@ -7,7 +7,7 @@ import logging
 from datetime import datetime, timezone
 
 import asyncpg
-from memory.embedder import embed_text, EMBEDDING_DIMENSIONS
+from memory.embedder import embed_text, get_embedding_model_name, EMBEDDING_DIMENSIONS
 from rsi.db import get_pool, init_db
 
 logger = logging.getLogger("devops_agent.memory.store")
@@ -34,6 +34,7 @@ async def store_memory(
     # Build the text to embed — combines the error signature, root cause, and fix summary
     # so semantic search can match on any of these aspects
     knowledge_text = f"{error_signature}\n{root_cause}\n{fix_summary}"
+    embedding_model = get_embedding_model_name()
     embedding = await embed_text(knowledge_text)
 
     pool = await get_pool()
@@ -60,12 +61,14 @@ async def store_memory(
                     root_cause = $2,
                     pr_url = $3,
                     merged_at = now(),
-                    embedding = $4
-                WHERE id = $5
+                    embedding_model = $4,
+                    embedding = $5
+                WHERE id = $6
                 """,
                 fix_summary,
                 root_cause,
                 pr_url,
+                embedding_model,
                 str(embedding),
                 memory_id,
             )
@@ -78,9 +81,9 @@ async def store_memory(
             INSERT INTO agent_memory (
                 repo_id, error_signature, error_logs, root_cause,
                 fix_summary, files_changed, pr_url, pr_number,
-                language, embedding
+                language, embedding_model, embedding
             )
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
             RETURNING id
             """,
             repo_id,
@@ -92,6 +95,7 @@ async def store_memory(
             pr_url,
             pr_number,
             language,
+            embedding_model,
             str(embedding),
         )
 
@@ -111,6 +115,7 @@ async def search_memory(
     """
     await init_db()
 
+    embedding_model = get_embedding_model_name()
     embedding = await embed_text(error_text)
     pool = await get_pool()
 
@@ -123,13 +128,15 @@ async def search_memory(
                 merged_at,
                 1 - (embedding <=> $1::vector) AS similarity
             FROM agent_memory
-            WHERE 1 - (embedding <=> $1::vector) > $2
+            WHERE embedding_model = $4
+              AND 1 - (embedding <=> $1::vector) > $2
             ORDER BY embedding <=> $1::vector ASC
             LIMIT $3
             """,
             str(embedding),
             threshold,
             top_k,
+            embedding_model,
         )
 
     results = []
@@ -239,3 +246,41 @@ async def get_all_memories(limit: int = 50) -> list[dict]:
         }
         for r in rows
     ]
+
+
+async def reembed_legacy_memories(batch_size: int = 50) -> int:
+    """Safely re-embed rows whose embedding_model does not match the current local model."""
+    await init_db()
+    target_model = get_embedding_model_name()
+    pool = await get_pool()
+    updated = 0
+
+    async with pool.acquire() as conn:
+        rows = await conn.fetch(
+            """
+            SELECT id, error_signature, root_cause, fix_summary
+            FROM agent_memory
+            WHERE embedding_model IS DISTINCT FROM $1
+            ORDER BY id ASC
+            LIMIT $2
+            """,
+            target_model,
+            batch_size,
+        )
+        for row in rows:
+            knowledge_text = f"{row['error_signature']}\n{row['root_cause']}\n{row['fix_summary']}"
+            embedding = await embed_text(knowledge_text)
+            await conn.execute(
+                """
+                UPDATE agent_memory
+                SET embedding = $1, embedding_model = $2
+                WHERE id = $3
+                """,
+                str(embedding),
+                target_model,
+                row["id"],
+            )
+            updated += 1
+
+    logger.info("Re-embedded %d legacy memory row(s) with %s", updated, target_model)
+    return updated
