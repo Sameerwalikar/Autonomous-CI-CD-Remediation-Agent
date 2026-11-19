@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { API_BASE, DEMO_MODE } from '../../api/api';
 import SyntraHero from '../../components/SyntraHero/SyntraHero';
+import KilnWordmarkFooter from '../../components/KilnWordmarkFooter/KilnWordmarkFooter';
 
 export default function LandingPage() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -34,11 +35,14 @@ export default function LandingPage() {
   );
 
   return (
-    <SyntraHero
-      onOpenDashboard={handleOpenDashboard}
-      onGetStarted={handleGetStarted}
-      onNavigateRoute={handleNavigateRoute}
-      isLoading={isLoading}
-    />
+    <>
+      <SyntraHero
+        onOpenDashboard={handleOpenDashboard}
+        onGetStarted={handleGetStarted}
+        onNavigateRoute={handleNavigateRoute}
+        isLoading={isLoading}
+      />
+      <KilnWordmarkFooter onOpenDashboard={handleOpenDashboard} />
+    </>
   );
 }
