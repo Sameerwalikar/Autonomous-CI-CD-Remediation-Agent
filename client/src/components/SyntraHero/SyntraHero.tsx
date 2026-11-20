@@ -39,6 +39,7 @@ import {
   Workflow,
   X,
 } from 'lucide-react';
+import RemediationWorkflow from '../RemediationWorkflow/RemediationWorkflow';
 
 const cn = (...classes: Array<string | false | null | undefined>) =>
   classes.filter(Boolean).join(' ');
@@ -2460,45 +2461,6 @@ const Navbar = ({
 };
 
 // ───── Architecture & Capabilities Sections (Anchored by Navbar & Secondary CTA) ─────
-const ARCHITECTURE_DETAILS = [
-  {
-    layer: '01',
-    title: 'GitHub CI/CD Events',
-    subtitle: 'Webhooks · Failures · Triggers',
-    detail:
-      'Receives HMAC-SHA256 verified GitHub workflow_run, pull_request, push, and deployment failure webhooks, extracting failed job logs while ignoring self-authored agent branches.',
-  },
-  {
-    layer: '02',
-    title: 'Repository Intelligence',
-    subtitle: 'RSI · pgvector · Context',
-    detail:
-      'Queries the deterministic PostgreSQL Repository Structure Index for file roles, symbols, and 1-hop import graphs alongside 1024-dimensional FastEmbed + pgvector episodic fix memory.',
-  },
-  {
-    layer: '03',
-    title: 'AI Remediation Engine',
-    subtitle: 'DeepSeek · LangGraph · Diagnosis',
-    detail:
-      'Orchestrates an 11-node CI remediation graph, a 5-node scored PR review graph, and a 4-node CD diagnosis graph powered by DeepSeek coding and reasoning models with bounded 3-hop context expansion.',
-    main: true,
-  },
-  {
-    layer: '04',
-    title: 'Safety-Gated Repair',
-    subtitle: 'Validation · Review · GitHub MCP',
-    detail:
-      'Enforces pre-fetch and post-fix sensitivity checks blocking secrets and infrastructure files, then applies changes through a 3-tier exact, whitespace-normalized, and difflib fuzzy patcher.',
-  },
-  {
-    layer: '05',
-    title: 'Fix PR & Human Control',
-    subtitle: 'Pull Requests · Approvals · Monitoring',
-    detail:
-      'Pushes remediation branches and opens pull requests via GitHub MCP, streams live state transitions over Server-Sent Events, and supports optional Telegram human-in-the-loop approval actions.',
-  },
-] as const;
-
 const CAPABILITY_CARDS = [
   {
     title: 'Autonomous CI Failure Remediation',
@@ -2552,60 +2514,7 @@ const ArchitectureAndCapabilities = ({
     <>
       <section id="architecture" aria-labelledby="n3-arch-heading" className="n3-section">
         <div className="n3-frame mx-auto max-w-360">
-          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-            <div>
-              <p className="text-(color:--color-n3-accent) text-[12px] font-semibold tracking-[0.2em] uppercase">
-                FIVE-LAYER REMEDIATION STACK
-              </p>
-              <h2
-                id="n3-arch-heading"
-                className="text-(color:--color-n3-ink) n3-mt-7 text-[clamp(1.85rem,1.2rem+2vw,2.75rem)] leading-[1.12] font-normal tracking-[-0.03em]"
-              >
-                From broken build to verified pull request.
-              </h2>
-            </div>
-            <div className="flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={() => onNavigateRoute('/about/architecture')}
-                className="border-(color:--color-n3-line) text-(color:--color-n3-ink) hover:border-(color:--color-n3-accent) inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border bg-white/80 px-5 text-[14px] font-medium transition-colors"
-              >
-                View Technical Blueprints
-                <ArrowUpRight className="size-4" aria-hidden />
-              </button>
-            </div>
-          </div>
-
-          <div className="n3-mt-9 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-5">
-            {ARCHITECTURE_DETAILS.map((item) => (
-              <article
-                key={item.layer}
-                className={cn('n3-arch-card flex flex-col justify-between', 'main' in item && item.main && 'n3-arch-card-main')}
-              >
-                <div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-(color:--color-n3-grey) text-[12px] font-semibold tracking-[0.14em] tabular-nums">
-                      LAYER {item.layer}
-                    </span>
-                    {'main' in item && item.main && (
-                      <span className="text-(color:--color-n3-accent) text-[11px] font-semibold tracking-[0.12em] uppercase">
-                        Main Layer
-                      </span>
-                    )}
-                  </div>
-                  <h3 className="text-(color:--color-n3-ink) mt-3 text-[18px] leading-snug font-semibold tracking-[-0.015em]">
-                    {item.title}
-                  </h3>
-                  <p className="text-(color:--color-n3-accent) mt-1 text-[12.5px] font-medium">
-                    {item.subtitle}
-                  </p>
-                  <p className="text-(color:--color-n3-grey) mt-3.5 text-[14px] leading-[1.55]">
-                    {item.detail}
-                  </p>
-                </div>
-              </article>
-            ))}
-          </div>
+          <RemediationWorkflow onNavigateRoute={onNavigateRoute} />
         </div>
       </section>
 
