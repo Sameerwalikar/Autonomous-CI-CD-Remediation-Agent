@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { KeyboardEvent } from 'react';
+import type { KeyboardEvent, SVGProps } from 'react';
 import {
   AnimatePresence,
   motion,
@@ -7,29 +7,62 @@ import {
   useReducedMotion,
 } from 'motion/react';
 import {
-  AlertCircle,
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
   Check,
-  CheckCircle2,
+  ChevronRight,
   Cpu,
   Database,
   FileCode2,
-  FolderGit2,
+  FileSearch,
+  FolderTree,
   GitBranch,
+  GitCommitHorizontal,
   GitPullRequest,
+  Layers,
   Lock,
+  Network,
   Pause,
   Play,
   Radio,
+  ShieldAlert,
   ShieldCheck,
   Sparkles,
+  Terminal,
+  UserCheck,
   Webhook,
+  Workflow,
+  XCircle,
 } from 'lucide-react';
+import GlassStageCard from './GlassStageCard';
 
 const cn = (...classes: Array<string | false | null | undefined>) =>
   classes.filter(Boolean).join(' ');
+
+// ───── Verified Simple Icons SVG Marks for Authentic Brand Representation ─────
+const SimpleGitHubIcon = (props: SVGProps<SVGSVGElement>) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
+    <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
+  </svg>
+);
+
+const SimpleGitHubActionsIcon = (props: SVGProps<SVGSVGElement>) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+    <circle cx="6" cy="6" r="2.5" />
+    <circle cx="18" cy="6" r="2.5" />
+    <circle cx="12" cy="18" r="2.5" />
+    <path d="M8.5 6h7M7.3 8.2l3.4 7.5M16.7 8.2l-3.4 7.5" />
+  </svg>
+);
+
+const SimplePostgresIcon = (props: SVGProps<SVGSVGElement>) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...props}>
+    <ellipse cx="12" cy="5.5" rx="7.5" ry="2.8" />
+    <path d="M4.5 5.5V12c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8V5.5" />
+    <path d="M4.5 12v6.5c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8V12" />
+  </svg>
+);
 
 const WORKFLOW_CSS = `
 .rwf-wrap {
@@ -185,7 +218,7 @@ const WORKFLOW_CSS = `
   background: #ffffff;
   box-shadow:
     0 1px 2px rgba(60, 50, 40, 0.04),
-    0 18px 36px -18px rgba(255, 122, 47, 0.35);
+    0 18px 36px -18px rgba(255, 122, 47, 0.32);
 }
 
 .rwf-node--main {
@@ -222,19 +255,20 @@ const WORKFLOW_CSS = `
 .rwf-node:hover .rwf-node-icon {
   border-color: rgba(255, 122, 47, 0.4);
   color: #ff7a2f;
+  transform: scale(1.04);
 }
 
 .rwf-node--active .rwf-node-icon {
   border-color: #ff7a2f;
   background: #ff7a2f;
   color: #ffffff;
-  box-shadow: 0 6px 16px -4px rgba(255, 122, 47, 0.5);
+  box-shadow: 0 6px 16px -4px rgba(255, 122, 47, 0.48);
 }
 
 .rwf-node-passed .rwf-node-icon {
-  border-color: rgba(255, 122, 47, 0.35);
-  background: rgba(255, 122, 47, 0.08);
-  color: #ff7a2f;
+  border-color: rgba(23, 23, 23, 0.14);
+  background: #f4f2ec;
+  color: #171717;
 }
 
 .rwf-node-meta {
@@ -243,38 +277,7 @@ const WORKFLOW_CSS = `
   gap: 0.4rem;
 }
 
-/* ── Active Stage Showcase Panel ── */
-.rwf-panel {
-  margin-top: 1.5rem;
-  border-radius: 1.35rem;
-  border: 1px solid rgba(23, 23, 23, 0.08);
-  background: rgba(255, 255, 255, 0.86);
-  padding: 1.5rem;
-  box-shadow:
-    0 1px 2px rgba(60, 50, 40, 0.04),
-    0 22px 48px -24px rgba(90, 78, 62, 0.25),
-    inset 0 1px 0 rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-
-@media (min-width: 768px) {
-  .rwf-panel {
-    padding: 2.25rem;
-  }
-}
-
-@media (min-width: 1280px) {
-  .rwf-panel {
-    padding: 2.5rem 2.75rem;
-  }
-}
-
-.rwf-panel--main {
-  border-color: rgba(255, 122, 47, 0.38);
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 248, 243, 0.92) 100%);
-}
-
+/* ── Active Stage Showcase Grid (Inside GlassStageCard) ── */
 .rwf-panel-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -284,50 +287,89 @@ const WORKFLOW_CSS = `
 
 @media (min-width: 1024px) {
   .rwf-panel-grid {
-    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
     gap: 2.75rem;
   }
 }
 
-.rwf-tag {
+/* Refined Capability Badges (No Decorative Orange Dots) */
+.rwf-badge {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.38rem 0.8rem;
+  gap: 0.45rem;
+  padding: 0.42rem 0.85rem;
   border-radius: 9999px;
-  border: 1px solid #e2dfd7;
+  border: 1px solid #dedad2;
   background: #f8f7f3;
-  color: #4a4742;
+  color: #262522;
   font-size: 12.5px;
   font-weight: 500;
+  line-height: 1.2;
+  transition: border-color 200ms ease, background-color 200ms ease, transform 200ms ease;
+}
+
+.rwf-badge:hover {
+  border-color: rgba(255, 122, 47, 0.45);
+  background: #ffffff;
+  transform: translateY(-1px);
+}
+
+.rwf-badge-icon {
+  color: #6e6a64;
+  flex-shrink: 0;
+  transition: color 200ms ease;
+}
+
+.rwf-badge:hover .rwf-badge-icon {
+  color: #ff7a2f;
+}
+
+.rwf-stage-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.78rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(23, 23, 23, 0.1);
+  background: #f8f7f3;
+  color: #171717;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.rwf-stage-pill--main {
+  border-color: rgba(255, 122, 47, 0.35);
+  background: rgba(255, 122, 47, 0.1);
+  color: #d95b20;
 }
 
 .rwf-visual-box {
   position: relative;
   border-radius: 1.1rem;
-  border: 1px solid #e5e2da;
+  border: 1px solid #e4e0d8;
   background: #faf9f5;
   padding: 1.25rem;
-  min-height: 250px;
+  min-height: 268px;
   display: flex;
   flex-direction: column;
   justify-content: center;
   overflow: hidden;
-  box-shadow: inset 0 1px 0 #ffffff;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 2px 10px -6px rgba(60, 50, 40, 0.08);
 }
 
 @media (min-width: 640px) {
   .rwf-visual-box {
-    padding: 1.5rem 1.75rem;
-    min-height: 270px;
+    padding: 1.5rem 1.65rem;
+    min-height: 284px;
   }
 }
 
 .rwf-visual-box--main {
-  border-color: rgba(255, 122, 47, 0.35);
-  background:
-    radial-gradient(ellipse 75% 70% at 80% 20%, rgba(255, 122, 47, 0.1) 0%, transparent 70%),
-    #faf9f5;
+  border-color: rgba(255, 122, 47, 0.32);
 }
 
 .rwf-controls-bar {
@@ -376,17 +418,75 @@ const WORKFLOW_CSS = `
 
 .rwf-inner-card {
   border-radius: 0.8rem;
-  border: 1px solid #e6e3dc;
+  border: 1px solid #e5e2da;
   background: #ffffff;
   padding: 0.85rem 1rem;
-  box-shadow: 0 2px 8px -4px rgba(60, 50, 40, 0.08);
+  box-shadow: 0 1px 4px -2px rgba(60, 50, 40, 0.06);
 }
 
-.rwf-code-pill {
+.rwf-code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 12px;
 }
+
+/* Semantic Status Pills */
+.rwf-status-fail {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(185, 28, 28, 0.22);
+  background: rgba(220, 38, 38, 0.07);
+  color: #b91c1c;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.rwf-status-ok {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(21, 128, 61, 0.22);
+  background: rgba(22, 163, 74, 0.08);
+  color: #15803d;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.rwf-status-neutral {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 9999px;
+  border: 1px solid #dedad2;
+  background: #f4f2ec;
+  color: #57534e;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.rwf-status-active {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 122, 47, 0.32);
+  background: rgba(255, 122, 47, 0.1);
+  color: #c2410c;
+  font-size: 11px;
+  font-weight: 600;
+}
 `;
+
+export interface CapabilityBadge {
+  label: string;
+  icon: typeof Webhook;
+}
 
 export interface WorkflowStage {
   id: string;
@@ -394,7 +494,7 @@ export interface WorkflowStage {
   title: string;
   shortLabel: string;
   description: string;
-  tags: [string, string, string];
+  badges: [CapabilityBadge, CapabilityBadge, CapabilityBadge];
   icon: typeof Webhook;
   isMain?: boolean;
 }
@@ -407,7 +507,11 @@ const WORKFLOW_STAGES: WorkflowStage[] = [
     shortLabel: 'Failure detected',
     description:
       'GitHub sends a verified workflow failure event. AutoRemed retrieves failed-job logs and starts the remediation process.',
-    tags: ['HMAC-SHA256 Webhook', 'Actions Job Logs', 'Branch Loop Guard'],
+    badges: [
+      { label: 'HMAC-SHA256 Webhook', icon: ShieldCheck },
+      { label: 'Actions Job Logs', icon: Terminal },
+      { label: 'Branch Loop Guard', icon: GitBranch },
+    ],
     icon: Webhook,
   },
   {
@@ -417,7 +521,11 @@ const WORKFLOW_STAGES: WorkflowStage[] = [
     shortLabel: 'Relevant context found',
     description:
       'The Repository Structure Index identifies relevant files, symbols, and imports, while pgvector retrieves similar previously solved failures.',
-    tags: ['Deterministic RSI', '1-Hop Import Graph', 'pgvector Episodic Memory'],
+    badges: [
+      { label: 'Deterministic RSI', icon: FileSearch },
+      { label: '1-Hop Import Graph', icon: Network },
+      { label: 'pgvector Episodic Memory', icon: Database },
+    ],
     icon: Database,
   },
   {
@@ -427,7 +535,11 @@ const WORKFLOW_STAGES: WorkflowStage[] = [
     shortLabel: 'Root cause identified',
     description:
       'DeepSeek and LangGraph analyze the failure using targeted repository context and generate a candidate repair.',
-    tags: ['DeepSeek Reasoning', 'LangGraph State Machine', 'Bounded Context Loop'],
+    badges: [
+      { label: 'DeepSeek Reasoning', icon: Cpu },
+      { label: 'LangGraph State Machine', icon: Workflow },
+      { label: 'Bounded Context Loop', icon: Layers },
+    ],
     icon: Cpu,
     isMain: true,
   },
@@ -438,7 +550,11 @@ const WORKFLOW_STAGES: WorkflowStage[] = [
     shortLabel: 'Patch checked',
     description:
       'The candidate repair passes through sensitive-path protections and constrained patch validation before proceeding.',
-    tags: ['Sensitive-Path Gate', '3-Tier Patch Validation', 'Post-Fix Guardrail'],
+    badges: [
+      { label: 'Sensitive-Path Gate', icon: Lock },
+      { label: '3-Tier Patch Validation', icon: FileCode2 },
+      { label: 'Post-Fix Guardrail', icon: ShieldAlert },
+    ],
     icon: ShieldCheck,
   },
   {
@@ -448,255 +564,338 @@ const WORKFLOW_STAGES: WorkflowStage[] = [
     shortLabel: 'Ready for review',
     description:
       'AutoRemed opens a GitHub fix pull request and provides live monitoring, with optional human approval workflows.',
-    tags: ['GitHub MCP PR', 'Live SSE Stream', 'Optional Human Approval'],
+    badges: [
+      { label: 'GitHub MCP PR', icon: GitPullRequest },
+      { label: 'Live SSE Stream', icon: Radio },
+      { label: 'Optional Human Approval', icon: UserCheck },
+    ],
     icon: GitPullRequest,
   },
 ];
 
-// ───── Contextual Microvisuals for Each Stage ─────
-
+// ───── Stage 01 Microvisual: GitHub Actions Event → Webhook → Agent Trigger ─────
 const Stage01Visual = ({ reduce }: { reduce: boolean }) => (
   <div className="flex flex-col gap-3">
+    {/* Top Pipeline Topology SVG + Nodes */}
     <div className="rwf-inner-card">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-center justify-between gap-2 border-b border-[#ECE9E2] pb-2.5">
         <div className="flex items-center gap-2">
-          <GitBranch className="size-4 text-[#6E6A64]" />
-          <span className="text-[13px] font-semibold text-[#171717]">
-            workflow_run · ci-pipeline.yml
+          <SimpleGitHubIcon className="size-4 text-[#171717]" />
+          <span className="rwf-code text-[12.5px] font-semibold text-[#171717]">
+            workflow_run · ci.yml
           </span>
         </div>
-        <motion.span
-          initial={reduce ? false : { scale: 0.9, opacity: 0 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ duration: 0.35 }}
-          className="inline-flex items-center gap-1.5 rounded-full bg-red-500/10 px-2.5 py-0.5 text-[11.5px] font-semibold text-red-600"
-        >
-          <AlertCircle className="size-3.5" />
+        <span className="rwf-status-fail">
+          <XCircle className="size-3.5" strokeWidth={2} />
           conclusion: failure
-        </motion.span>
+        </span>
       </div>
 
-      <div className="mt-3 grid grid-cols-3 gap-2">
-        <div className="rounded-lg border border-[#E8E5DE] bg-[#FAF9F5] px-2.5 py-2">
-          <div className="flex items-center gap-1.5 text-[11.5px] font-medium text-[#171717]">
-            <CheckCircle2 className="size-3.5 text-emerald-600" />
-            checkout
+      {/* Connected 3-Node SVG Schematic: Failed Job -> Webhook Delivery -> Agent Trigger */}
+      <div className="mt-3 grid grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-1.5">
+        <div className="rounded-lg border border-red-700/20 bg-red-600/[0.04] p-2.5">
+          <div className="flex items-center gap-1.5 text-[11.5px] font-semibold text-red-700">
+            <SimpleGitHubActionsIcon className="size-3.5 shrink-0" />
+            <span className="truncate">pytest-job</span>
           </div>
-          <p className="mt-0.5 text-[10.5px] text-[#6E6A64]">Completed</p>
+          <p className="mt-0.5 text-[10.5px] text-[#6E6A64]">Failed step log</p>
         </div>
 
-        <div className="rounded-lg border border-red-500/30 bg-red-500/[0.04] px-2.5 py-2">
-          <div className="flex items-center gap-1.5 text-[11.5px] font-semibold text-red-600">
-            <span className="size-2 rounded-full bg-red-500" />
-            unit-tests
+        {/* Animated SVG Connector 1 */}
+        <svg width="28" height="16" viewBox="0 0 28 16" fill="none" aria-hidden="true" className="shrink-0">
+          <line x1="2" y1="8" x2="24" y2="8" stroke="#D6D2C9" strokeWidth="1.5" strokeDasharray="3 3" />
+          <path d="M21 4.5L25 8L21 11.5" stroke="#78716C" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          {!reduce && (
+            <motion.circle
+              r="2.5"
+              cy="8"
+              fill="#FF7A2F"
+              initial={{ cx: 4 }}
+              animate={{ cx: [4, 23] }}
+              transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
+            />
+          )}
+        </svg>
+
+        <div className="rounded-lg border border-[#E5E2DA] bg-[#FAF9F5] p-2.5">
+          <div className="flex items-center gap-1.5 text-[11.5px] font-semibold text-[#171717]">
+            <Webhook className="size-3.5 shrink-0 text-[#57534E]" strokeWidth={1.8} />
+            <span className="truncate">Webhook</span>
           </div>
-          <p className="mt-0.5 text-[10.5px] text-red-600/80">Exit code 1</p>
+          <p className="mt-0.5 text-[10.5px] text-emerald-700">HMAC-SHA256</p>
         </div>
 
-        <div className="rounded-lg border border-[#FF7A2F]/35 bg-[#FF7A2F]/[0.06] px-2.5 py-2">
-          <div className="flex items-center gap-1.5 text-[11.5px] font-semibold text-[#FF7A2F]">
-            <Webhook className="size-3.5" />
-            webhook
+        {/* Animated SVG Connector 2 */}
+        <svg width="28" height="16" viewBox="0 0 28 16" fill="none" aria-hidden="true" className="shrink-0">
+          <line x1="2" y1="8" x2="24" y2="8" stroke="#D6D2C9" strokeWidth="1.5" strokeDasharray="3 3" />
+          <path d="M21 4.5L25 8L21 11.5" stroke="#FF7A2F" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          {!reduce && (
+            <motion.circle
+              r="2.5"
+              cy="8"
+              fill="#FF7A2F"
+              initial={{ cx: 4 }}
+              animate={{ cx: [4, 23] }}
+              transition={{ duration: 1.6, delay: 0.5, repeat: Infinity, ease: 'easeInOut' }}
+            />
+          )}
+        </svg>
+
+        <div className="rounded-lg border border-[#FF7A2F]/35 bg-[#FF7A2F]/[0.07] p-2.5">
+          <div className="flex items-center gap-1.5 text-[11.5px] font-semibold text-[#171717]">
+            <Workflow className="size-3.5 shrink-0 text-[#FF7A2F]" strokeWidth={1.8} />
+            <span className="truncate">parse_event</span>
           </div>
-          <p className="mt-0.5 text-[10.5px] text-[#6E6A64]">HMAC verified</p>
+          <p className="mt-0.5 text-[10.5px] text-[#C2410C]">Agent queued</p>
         </div>
       </div>
     </div>
 
+    {/* Extracted Log Snippet */}
     <motion.div
-      initial={reduce ? false : { opacity: 0, y: 6 }}
+      initial={reduce ? false : { opacity: 0, y: 5 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.15, duration: 0.35 }}
-      className="rwf-inner-card rwf-code-pill text-[#4A4742]"
+      transition={{ delay: 0.12, duration: 0.3 }}
+      className="rwf-inner-card rwf-code"
     >
       <div className="flex items-center justify-between text-[11px] text-[#6E6A64]">
-        <span>Extracted Job Log Tail</span>
-        <span className="text-[#FF7A2F]">X-Hub-Signature-256 ✓</span>
+        <span className="flex items-center gap-1.5 font-medium text-[#171717]">
+          <Terminal className="size-3.5 text-[#6E6A64]" />
+          GET /actions/jobs/&#123;job_id&#125;/logs
+        </span>
+        <span className="rwf-status-ok">
+          <Check className="size-3" />
+          Signature verified
+        </span>
       </div>
-      <p className="mt-1.5 truncate text-[#171717]">
-        <span className="text-red-600">E</span> TypeError: parse_payload() missing required arg &apos;schema_version&apos;
+      <p className="mt-2 truncate rounded bg-[#FAF9F5] px-2.5 py-1.5 text-[11.5px] text-[#171717]">
+        <span className="font-semibold text-red-700">TypeError:</span> parse_payload() missing required keyword-only arg &apos;schema_version&apos;
       </p>
     </motion.div>
   </div>
 );
 
+// ───── Stage 02 Microvisual: Repository Structure Tree + pgvector Retrieval ─────
 const Stage02Visual = ({ reduce }: { reduce: boolean }) => {
-  const files = [
-    { path: 'src/api/webhook_handler.py', role: 'Changed · 4 symbols', selected: true, delay: 0.05 },
-    { path: 'src/validators/schema.py', role: '1-Hop Importer · RSI', selected: true, delay: 0.15 },
-    { path: 'infra/terraform/main.tf', role: 'Sensitive · Excluded', selected: false, delay: 0.22 },
+  const treeRows = [
+    { branch: '├──', path: 'src/api/webhook_handler.py', meta: 'Changed · 4 symbols', targeted: true, gated: false, delay: 0.05 },
+    { branch: '├──', path: 'src/validators/schema.py', meta: '1-Hop Importer', targeted: true, gated: false, delay: 0.13 },
+    { branch: '├──', path: 'src/utils/formatting.py', meta: 'Unrelated · Skipped', targeted: false, gated: false, delay: 0.18 },
+    { branch: '└──', path: 'infra/terraform/main.tf', meta: 'Sensitive · Gated', targeted: false, gated: true, delay: 0.23 },
   ];
 
   return (
     <div className="flex flex-col gap-3">
       <div className="rwf-inner-card">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2 border-b border-[#ECE9E2] pb-2">
           <span className="flex items-center gap-2 text-[12.5px] font-semibold text-[#171717]">
-            <FolderGit2 className="size-4 text-[#FF7A2F]" />
-            Targeted RSI Context Selection
+            <FolderTree className="size-4 text-[#171717]" strokeWidth={1.75} />
+            Repository Structure Index (RSI)
           </span>
-          <span className="rounded-full bg-[#FF7A2F]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#FF7A2F]">
-            2 of 184 files fetched
+          <span className="rwf-status-neutral">
+            Targeted context only
           </span>
         </div>
 
-        <div className="mt-2.5 flex flex-col gap-1.5">
-          {files.map((f) => (
+        <div className="rwf-code mt-2.5 flex flex-col gap-1.5">
+          {treeRows.map((row) => (
             <motion.div
-              key={f.path}
-              initial={reduce ? false : { opacity: 0, x: -6 }}
+              key={row.path}
+              initial={reduce ? false : { opacity: 0, x: -5 }}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: f.delay, duration: 0.3 }}
+              transition={{ delay: row.delay, duration: 0.28 }}
               className={cn(
-                'flex items-center justify-between rounded-lg border px-2.5 py-1.5 text-[12px]',
-                f.selected
-                  ? 'border-[#FF7A2F]/35 bg-[#FF7A2F]/[0.05] text-[#171717]'
-                  : 'border-[#E8E5DE] bg-[#FAF9F5] text-[#6E6A64] opacity-65'
+                'flex items-center justify-between rounded-md border px-2.5 py-1.5 text-[11.5px]',
+                row.targeted
+                  ? 'border-[#FF7A2F]/40 bg-[#FF7A2F]/[0.06] text-[#171717]'
+                  : 'border-[#ECE9E2] bg-[#FAF9F5] text-[#6E6A64] opacity-70'
               )}
             >
-              <span className="rwf-code-pill truncate font-medium">{f.path}</span>
+              <span className="flex min-w-0 items-center gap-1.5 truncate">
+                <span className="text-[#A8A29E] select-none">{row.branch}</span>
+                <span className="truncate font-medium">{row.path}</span>
+              </span>
               <span
                 className={cn(
-                  'ml-2 shrink-0 text-[11px] font-medium',
-                  f.selected ? 'text-[#FF7A2F]' : 'text-[#6E6A64]'
+                  'ml-2 shrink-0 text-[10.5px] font-semibold',
+                  row.targeted
+                    ? 'text-[#C2410C]'
+                    : row.gated
+                      ? 'text-red-700'
+                      : 'text-[#78716C]'
                 )}
               >
-                {f.role}
+                {row.meta}
               </span>
             </motion.div>
           ))}
         </div>
       </div>
 
+      {/* PostgreSQL + pgvector Memory Retrieval Strip */}
       <motion.div
-        initial={reduce ? false : { opacity: 0, y: 6 }}
+        initial={reduce ? false : { opacity: 0, y: 5 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.25, duration: 0.35 }}
+        transition={{ delay: 0.22, duration: 0.3 }}
         className="rwf-inner-card flex items-center justify-between gap-3"
       >
         <div className="flex items-center gap-2.5">
-          <span className="grid size-8 place-items-center rounded-lg bg-[#FF7A2F]/12 text-[#FF7A2F]">
-            <Database className="size-4" />
+          <span className="grid size-8 shrink-0 place-items-center rounded-lg border border-[#E5E2DA] bg-[#FAF9F5] text-[#171717]">
+            <SimplePostgresIcon className="size-4" />
           </span>
           <div>
             <p className="text-[12.5px] font-semibold text-[#171717]">
-              pgvector Episodic Memory Recall
+              pgvector Episodic Memory (1024D HNSW)
             </p>
-            <p className="text-[11.5px] text-[#6E6A64]">
-              1024D HNSW cosine search matched prior merged signature fix
+            <p className="text-[11px] text-[#6E6A64]">
+              Cosine similarity query retrieves prior merged fix signatures
             </p>
           </div>
         </div>
-        <span className="shrink-0 rounded-md border border-[#E5E2DA] bg-[#FAF9F5] px-2 py-1 text-[11px] font-semibold text-[#171717]">
-          RAG Context
+        <span className="rwf-status-active shrink-0">
+          Few-Shot RAG
         </span>
       </motion.div>
     </div>
   );
 };
 
+// ───── Stage 03 Microvisual: DeepSeek × LangGraph Root-Cause Diagnosis Pipeline ─────
 const Stage03Visual = ({ reduce }: { reduce: boolean }) => (
   <div className="flex flex-col gap-3">
-    <div className="rwf-inner-card border-[#FF7A2F]/40">
-      <div className="flex items-center justify-between gap-2">
+    {/* LangGraph State Pipeline */}
+    <div className="rwf-inner-card">
+      <div className="flex items-center justify-between gap-2 border-b border-[#ECE9E2] pb-2">
         <span className="flex items-center gap-2 text-[12.5px] font-semibold text-[#171717]">
-          <Sparkles className="size-4 text-[#FF7A2F]" />
-          LangGraph × DeepSeek Remediation Trace
+          <Workflow className="size-4 text-[#FF7A2F]" strokeWidth={1.8} />
+          LangGraph State Machine · DeepSeek Diagnosis
         </span>
-        <span className="rounded-full bg-[#FF7A2F] px-2.5 py-0.5 text-[10.5px] font-semibold tracking-wider text-white uppercase">
-          Main Layer
+        <span className="rwf-status-active">
+          Primary AI Layer
         </span>
       </div>
 
-      <div className="mt-3 grid grid-cols-3 gap-2">
-        {[
-          { node: 'rsi_context', state: 'Resolved' },
-          { node: 'request_context', state: 'Sufficient' },
-          { node: 'generate_fix', state: 'Synthesizing' },
-        ].map((step, idx) => (
-          <motion.div
-            key={step.node}
-            initial={reduce ? false : { opacity: 0, y: 5 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: idx * 0.08, duration: 0.3 }}
-            className={cn(
-              'rounded-lg border px-2.5 py-2',
-              idx === 2
-                ? 'border-[#FF7A2F] bg-[#FF7A2F]/[0.08]'
-                : 'border-[#E8E5DE] bg-[#FAF9F5]'
-            )}
-          >
-            <p className="rwf-code-pill truncate text-[11px] font-semibold text-[#171717]">
-              {step.node}
-            </p>
-            <p
-              className={cn(
-                'mt-0.5 text-[10.5px] font-medium',
-                idx === 2 ? 'text-[#FF7A2F]' : 'text-[#6E6A64]'
-              )}
-            >
-              {step.state}
-            </p>
-          </motion.div>
-        ))}
+      <div className="mt-2.5 grid grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-1.5">
+        <div className="rounded-lg border border-[#E5E2DA] bg-[#FAF9F5] px-2.5 py-2">
+          <p className="rwf-code truncate text-[11px] font-semibold text-[#171717]">
+            rsi_context
+          </p>
+          <p className="mt-0.5 text-[10px] text-emerald-700">Symbols mapped</p>
+        </div>
+
+        <ChevronRight className="size-3.5 text-[#A8A29E]" />
+
+        <div className="rounded-lg border border-[#E5E2DA] bg-[#FAF9F5] px-2.5 py-2">
+          <p className="rwf-code truncate text-[11px] font-semibold text-[#171717]">
+            request_context
+          </p>
+          <p className="mt-0.5 text-[10px] text-[#6E6A64]">1-hop verified</p>
+        </div>
+
+        <ChevronRight className="size-3.5 text-[#FF7A2F]" />
+
+        <div className="rounded-lg border border-[#FF7A2F] bg-[#FF7A2F]/[0.08] px-2.5 py-2">
+          <p className="rwf-code truncate text-[11px] font-semibold text-[#171717]">
+            generate_fix
+          </p>
+          <p className="mt-0.5 text-[10px] font-semibold text-[#C2410C]">Patch synthesis</p>
+        </div>
       </div>
     </div>
 
+    {/* Structured Root-Cause Analysis Card */}
     <motion.div
-      initial={reduce ? false : { opacity: 0, y: 6 }}
+      initial={reduce ? false : { opacity: 0, y: 5 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.2, duration: 0.35 }}
-      className="rwf-inner-card rwf-code-pill"
+      transition={{ delay: 0.14, duration: 0.3 }}
+      className="rwf-inner-card rwf-code grid grid-cols-1 gap-2.5 sm:grid-cols-2"
     >
-      <p className="text-[11px] font-semibold text-[#FF7A2F]">
-        Root Cause Diagnosis
-      </p>
-      <p className="mt-1 text-[12px] leading-relaxed text-[#171717]">
-        Call site in <code className="rounded bg-[#F3F1EC] px-1">webhook_handler.py</code> omits default{' '}
-        <code className="rounded bg-[#F3F1EC] px-1">schema_version=&quot;v2&quot;</code> added in{' '}
-        <code className="rounded bg-[#F3F1EC] px-1">schema.py</code>.
-      </p>
+      <div className="rounded-lg border border-[#ECE9E2] bg-[#FAF9F5] p-2.5">
+        <p className="text-[10.5px] font-semibold tracking-wider text-[#6E6A64] uppercase">
+          Root Cause Identified
+        </p>
+        <p className="mt-1 text-[11.5px] leading-relaxed text-[#171717]">
+          <span className="font-semibold">schema.py:18</span> updated{' '}
+          <span className="underline decoration-[#FF7A2F]">parse_payload()</span> signature; caller in{' '}
+          <span className="font-semibold">webhook_handler.py:42</span> was not updated.
+        </p>
+      </div>
+
+      <div className="rounded-lg border border-[#FF7A2F]/30 bg-[#FF7A2F]/[0.05] p-2.5">
+        <p className="text-[10.5px] font-semibold tracking-wider text-[#C2410C] uppercase">
+          Candidate Repair Plan
+        </p>
+        <p className="mt-1 text-[11.5px] leading-relaxed text-[#171717]">
+          Emit targeted search-and-replace block passing{' '}
+          <span className="font-semibold">schema_version=&quot;v2&quot;</span> at line 42.
+        </p>
+      </div>
     </motion.div>
   </div>
 );
 
+// ───── Stage 04 Microvisual: Code Diff & Dual Sensitivity Gate Verification ─────
 const Stage04Visual = ({ reduce }: { reduce: boolean }) => (
   <div className="flex flex-col gap-3">
-    <div className="rwf-inner-card rwf-code-pill">
-      <div className="flex items-center justify-between text-[11px] text-[#6E6A64]">
+    {/* Professional Unified Code Diff */}
+    <div className="rwf-inner-card rwf-code">
+      <div className="flex items-center justify-between border-b border-[#ECE9E2] pb-2 text-[11.5px]">
         <span className="flex items-center gap-1.5 font-semibold text-[#171717]">
-          <FileCode2 className="size-3.5 text-[#FF7A2F]" />
+          <FileCode2 className="size-3.5 text-[#57534E]" />
           src/api/webhook_handler.py
         </span>
-        <span>3-Tier Patch Match</span>
+        <span className="rwf-status-neutral">
+          apply_fix · 3-tier matcher
+        </span>
       </div>
-      <div className="mt-2 rounded-md border border-[#E8E5DE] bg-[#FAF9F5] p-2 text-[11.5px]">
-        <p className="text-red-600/90">- result = parse_payload(event_body)</p>
-        <p className="mt-0.5 font-medium text-emerald-700">
-          + result = parse_payload(event_body, schema_version=&quot;v2&quot;)
-        </p>
+
+      <div className="mt-2 overflow-hidden rounded-md border border-[#E5E2DA] bg-[#FAF9F5] text-[11.5px]">
+        <div className="flex border-b border-[#ECE9E2] px-2.5 py-1 text-[#78716C]">
+          <span className="w-7 select-none opacity-60">41</span>
+          <span>def handle_event(event_body: dict) -&gt; Response:</span>
+        </div>
+        <div className="flex bg-red-600/[0.07] px-2.5 py-1 text-red-800">
+          <span className="w-7 select-none opacity-60">42</span>
+          <span className="truncate">-   parsed = parse_payload(event_body)</span>
+        </div>
+        <div className="flex bg-emerald-600/[0.09] px-2.5 py-1 font-medium text-emerald-900">
+          <span className="w-7 select-none opacity-60">42</span>
+          <span className="truncate">+   parsed = parse_payload(event_body, schema_version=&quot;v2&quot;)</span>
+        </div>
       </div>
     </div>
 
-    <div className="rwf-inner-card flex flex-col gap-2">
+    {/* Safety Checkpoints */}
+    <div className="rwf-inner-card grid grid-cols-1 gap-2 sm:grid-cols-2">
       {[
-        { label: 'Pre-fetch & post-fix sensitive path filter (secrets / infra)', icon: Lock },
-        { label: 'Constrained search-and-replace diff verification', icon: ShieldCheck },
-      ].map(({ label, icon: Icon }, i) => (
+        {
+          title: 'Sensitive-Path Protection',
+          detail: 'Secrets, auth & infra paths excluded',
+          icon: Lock,
+        },
+        {
+          title: 'Post-Fix Guardrail',
+          detail: 'Validated against rsi_sensitivity table',
+          icon: ShieldCheck,
+        },
+      ].map(({ title, detail, icon: Icon }, i) => (
         <motion.div
-          key={label}
-          initial={reduce ? false : { opacity: 0, x: -5 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.1 + i * 0.1, duration: 0.3 }}
-          className="flex items-center justify-between text-[12px]"
+          key={title}
+          initial={reduce ? false : { opacity: 0, y: 4 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 + i * 0.08, duration: 0.28 }}
+          className="flex items-start justify-between gap-2 rounded-lg border border-[#ECE9E2] bg-[#FAF9F5] p-2.5"
         >
-          <span className="flex items-center gap-2 text-[#171717]">
-            <Icon className="size-3.5 text-[#FF7A2F]" />
-            {label}
-          </span>
-          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10.5px] font-semibold text-emerald-700">
+          <div className="flex items-start gap-2">
+            <Icon className="mt-0.5 size-3.5 shrink-0 text-[#171717]" strokeWidth={1.8} />
+            <div>
+              <p className="text-[11.5px] font-semibold text-[#171717]">{title}</p>
+              <p className="text-[10.5px] text-[#6E6A64]">{detail}</p>
+            </div>
+          </div>
+          <span className="rwf-status-ok shrink-0">
             <Check className="size-3" />
-            Checked
+            Pass
           </span>
         </motion.div>
       ))}
@@ -704,47 +903,61 @@ const Stage04Visual = ({ reduce }: { reduce: boolean }) => (
   </div>
 );
 
+// ───── Stage 05 Microvisual: GitHub Fix PR Preview & Human Review Control ─────
 const Stage05Visual = ({ reduce }: { reduce: boolean }) => (
   <div className="flex flex-col gap-3">
     <motion.div
-      initial={reduce ? false : { opacity: 0, y: 6 }}
+      initial={reduce ? false : { opacity: 0, y: 5 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35 }}
+      transition={{ duration: 0.3 }}
       className="rwf-inner-card"
     >
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <span className="grid size-7 place-items-center rounded-lg bg-[#FF7A2F]/12 text-[#FF7A2F]">
-            <GitPullRequest className="size-4" />
+      <div className="flex items-start justify-between gap-2 border-b border-[#ECE9E2] pb-2.5">
+        <div className="flex items-start gap-2.5">
+          <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg border border-[#E5E2DA] bg-[#FAF9F5] text-[#171717]">
+            <GitPullRequest className="size-4" strokeWidth={1.8} />
           </span>
           <div>
             <p className="text-[13px] font-semibold text-[#171717]">
               fix: pass schema_version to parse_payload
             </p>
-            <p className="rwf-code-pill text-[11px] text-[#6E6A64]">
-              devops-agent/fix-main → main
+            <p className="rwf-code mt-0.5 flex items-center gap-1.5 text-[11px] text-[#6E6A64]">
+              <GitCommitHorizontal className="size-3.5" />
+              <span>devops-agent/fix-branch</span>
+              <span>→</span>
+              <span>base-branch</span>
             </p>
           </div>
         </div>
-        <span className="rounded-full border border-[#FF7A2F]/35 bg-[#FF7A2F]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#FF7A2F]">
-          PR Opened
+        <span className="rwf-status-neutral shrink-0">
+          GitHub MCP
         </span>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#ECE9E2] pt-2.5 text-[11.5px]">
-        <span className="flex items-center gap-1.5 text-[#6E6A64]">
-          <Radio className="size-3.5 text-[#FF7A2F]" />
-          SSE Live Monitor streamed
-        </span>
-        <span className="rounded-md bg-[#FAF9F5] px-2 py-0.5 font-medium text-[#171717]">
-          Awaiting review / optional approval
-        </span>
+      <div className="mt-2.5 grid grid-cols-2 gap-2 text-[11.5px]">
+        <div className="rounded-lg border border-[#ECE9E2] bg-[#FAF9F5] px-2.5 py-2">
+          <p className="font-semibold text-[#171717]">Review State</p>
+          <p className="mt-0.5 text-[11px] text-[#6E6A64]">
+            Awaiting maintainer review &amp; optional approval
+          </p>
+        </div>
+        <div className="rounded-lg border border-[#ECE9E2] bg-[#FAF9F5] px-2.5 py-2">
+          <p className="font-semibold text-[#171717]">Live Telemetry</p>
+          <p className="mt-0.5 text-[11px] text-[#6E6A64]">
+            State transitions streamed via SSE to Monitor UI
+          </p>
+        </div>
       </div>
     </motion.div>
 
-    <div className="rwf-inner-card flex items-center justify-between text-[12px] text-[#6E6A64]">
-      <span>On human merge → distilled into pgvector episodic memory</span>
-      <span className="font-semibold text-[#171717]">Loop complete</span>
+    <div className="rwf-inner-card flex items-center justify-between gap-3 text-[11.5px]">
+      <span className="flex items-center gap-2 text-[#57534E]">
+        <Database className="size-3.5 text-[#171717]" />
+        <span>Merged fix PRs are distilled into pgvector episodic memory</span>
+      </span>
+      <span className="rwf-status-ok shrink-0">
+        Closed-Loop Memory
+      </span>
     </div>
   </div>
 );
@@ -932,7 +1145,7 @@ export default function RemediationWorkflow({ onNavigateRoute }: RemediationWork
 
                   <div className="rwf-node-meta">
                     {stage.isMain && (
-                      <span className="rounded-full bg-[#FF7A2F]/12 px-2 py-0.5 text-[10px] font-semibold tracking-[0.08em] text-[#FF7A2F] uppercase">
+                      <span className="rounded-full border border-[#FF7A2F]/30 bg-[#FF7A2F]/10 px-2 py-0.5 text-[10px] font-semibold tracking-[0.08em] text-[#C2410C] uppercase">
                         AI Core
                       </span>
                     )}
@@ -953,20 +1166,22 @@ export default function RemediationWorkflow({ onNavigateRoute }: RemediationWork
                   </p>
                   <p
                     className={cn(
-                      'mt-0.5 flex items-center gap-1.5 text-[12px] font-medium',
-                      isActive ? 'text-[#FF7A2F]' : 'text-[#6E6A64]'
+                      'mt-0.5 flex items-center gap-1 text-[12px] font-medium',
+                      isActive ? 'text-[#C2410C]' : 'text-[#6E6A64]'
                     )}
                   >
-                    <span
-                      className={cn(
-                        'inline-block size-1.5 rounded-full',
-                        isActive
-                          ? 'bg-[#FF7A2F]'
-                          : isPassed
-                            ? 'bg-[#FF7A2F]/55'
-                            : 'bg-[#C9C5BC]'
-                      )}
-                    />
+                    {isPassed ? (
+                      <Check className="size-3.5 shrink-0 text-emerald-700" strokeWidth={2.2} aria-hidden />
+                    ) : (
+                      <ChevronRight
+                        className={cn(
+                          'size-3.5 shrink-0 transition-transform',
+                          isActive ? 'translate-x-0.5 text-[#FF7A2F]' : 'text-[#A8A29E]'
+                        )}
+                        strokeWidth={2}
+                        aria-hidden
+                      />
+                    )}
                     <span className="truncate">{stage.shortLabel}</span>
                   </p>
                 </div>
@@ -976,12 +1191,12 @@ export default function RemediationWorkflow({ onNavigateRoute }: RemediationWork
         </div>
       </div>
 
-      {/* Single Dynamic Stage Detail Panel */}
-      <div
-        role="tabpanel"
+      {/* Single Active-Stage Information Card Wrapped in Reusable Animated Glassmorphism Card */}
+      <GlassStageCard
+        activeKey={currentStage.id}
+        isMain={currentStage.isMain}
         id={`rwf-stage-panel-${currentStage.id}`}
-        aria-labelledby={`rwf-stage-tab-${currentStage.id}`}
-        className={cn('rwf-panel', currentStage.isMain && 'rwf-panel--main')}
+        ariaLabelledBy={`rwf-stage-tab-${currentStage.id}`}
       >
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
@@ -992,11 +1207,18 @@ export default function RemediationWorkflow({ onNavigateRoute }: RemediationWork
             transition={{ duration: reduce ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }}
             className="rwf-panel-grid"
           >
-            {/* Left: Concise Stage Narrative & 3 Capability Labels */}
+            {/* Left: Concise Stage Narrative & Contextual Icon Badges */}
             <div>
-              <div className="flex flex-wrap items-center gap-2.5">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FF7A2F]/12 px-3 py-1 text-[11.5px] font-semibold tracking-[0.1em] text-[#FF7A2F] uppercase">
-                  Stage {currentStage.number} · {currentStage.shortLabel}
+              <div className="flex flex-wrap items-center gap-2">
+                <span
+                  className={cn(
+                    'rwf-stage-pill',
+                    currentStage.isMain && 'rwf-stage-pill--main'
+                  )}
+                >
+                  <span>Stage {currentStage.number}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{currentStage.shortLabel}</span>
                 </span>
                 {currentStage.isMain && (
                   <span className="inline-flex items-center gap-1 rounded-full border border-[#FF7A2F]/35 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#171717]">
@@ -1015,22 +1237,28 @@ export default function RemediationWorkflow({ onNavigateRoute }: RemediationWork
               </p>
 
               <div className="mt-5 flex flex-wrap gap-2" aria-label="Stage capabilities">
-                {currentStage.tags.map((tag) => (
-                  <span key={tag} className="rwf-tag">
-                    <span className="size-1.5 rounded-full bg-[#FF7A2F]" aria-hidden />
-                    {tag}
-                  </span>
+                {currentStage.badges.map(({ label, icon: BadgeIcon }, badgeIdx) => (
+                  <motion.span
+                    key={label}
+                    initial={reduce ? false : { opacity: 0, y: 5 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.06 + badgeIdx * 0.05, duration: 0.24 }}
+                    className="rwf-badge"
+                  >
+                    <BadgeIcon className="rwf-badge-icon size-3.5" strokeWidth={1.85} aria-hidden />
+                    <span>{label}</span>
+                  </motion.span>
                 ))}
               </div>
             </div>
 
-            {/* Right: Contextual Animated Microvisual */}
+            {/* Right: Contextual Technical SVG Microvisual */}
             <div
               className={cn(
                 'rwf-visual-box',
                 currentStage.isMain && 'rwf-visual-box--main'
               )}
-              aria-label={`${currentStage.title} illustration`}
+              aria-label={`${currentStage.title} technical schematic`}
             >
               <ActiveVisual reduce={reduce} />
             </div>
@@ -1046,7 +1274,7 @@ export default function RemediationWorkflow({ onNavigateRoute }: RemediationWork
               <span className="text-[#171717]/45">05</span>
             </span>
             <span className="hidden text-[13px] text-[#6E6A64] sm:inline">
-              Click any node or use ← → arrow keys to inspect each stage
+              Select any stage node or use ← → arrow keys
             </span>
           </div>
 
@@ -1071,7 +1299,7 @@ export default function RemediationWorkflow({ onNavigateRoute }: RemediationWork
             </button>
           </div>
         </div>
-      </div>
+      </GlassStageCard>
     </div>
   );
 }
