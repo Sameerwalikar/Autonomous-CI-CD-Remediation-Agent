@@ -2,12 +2,14 @@ import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Topbar from '../../components/Topbar/Topbar';
 import { useAuth } from '../../context/AuthContext';
-import { DEMO_MODE, initializeRepo, type UserRepo } from '../../api/api';
+import { useBackendStatus } from '../../context/BackendStatusContext';
+import { initializeRepo, type UserRepo } from '../../api/api';
 import './InitRepoScreen.css';
 
 export default function InitRepoScreen() {
   const navigate = useNavigate();
   const { repos } = useAuth();
+  const { isGuestMode } = useBackendStatus();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedRepo, setSelectedRepo] = useState<UserRepo | null>(null);
@@ -40,7 +42,7 @@ export default function InitRepoScreen() {
     setIsInitializing(true);
     setError(null);
 
-    if (DEMO_MODE) {
+    if (isGuestMode) {
       window.setTimeout(() => navigate('/monitor'), 900);
       return;
     }
@@ -65,8 +67,8 @@ export default function InitRepoScreen() {
               Connect a <span className="init-title__highlight">Repository</span>
             </h2>
             <p className="init-search-block__subtitle">
-              {DEMO_MODE
-                ? 'Demo mode will replay how RSI ingestion, CI diagnosis, memory recall, and fix PR creation work.'
+              {isGuestMode
+                ? 'Guest simulation mode will replay how RSI ingestion, CI diagnosis, memory recall, and fix PR creation work.'
                 : 'The agent will build a structural map of your codebase and enable autonomous CI/CD recovery hooks.'}
             </p>
 
@@ -141,7 +143,7 @@ export default function InitRepoScreen() {
                 <span className={`material-symbols-outlined init-btn-primary__icon ${isInitializing ? 'animate-spin' : ''}`}>
                   {isInitializing ? 'progress_activity' : 'rocket_launch'}
                 </span>
-                  {isInitializing ? 'PROCESSING ENGINE...' : DEMO_MODE ? 'RUN DEMO WORKFLOW' : 'INITIALIZE REPOSITORY'}
+                  {isInitializing ? 'PROCESSING ENGINE...' : isGuestMode ? 'RUN DEMO WORKFLOW' : 'INITIALIZE REPOSITORY'}
               </span>
               {!isInitializing && (
                 <span className="material-symbols-outlined group-hover:translate-x-1 transition-transform">chevron_right</span>

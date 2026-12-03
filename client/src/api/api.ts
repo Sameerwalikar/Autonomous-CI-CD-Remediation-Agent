@@ -3,14 +3,16 @@
  * TypeScript port of api.js — adds full type safety and proper error handling.
  */
 
-const configuredApiBase = import.meta.env.VITE_API_BASE_URL as string | undefined;
+const configuredApiBase = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim();
 const isLocalHost =
   typeof window !== 'undefined' &&
   ['localhost', '127.0.0.1'].includes(window.location.hostname);
 
-export const API_BASE = configuredApiBase ?? 'http://localhost:8000';
-export const DEMO_MODE =
-  import.meta.env.VITE_DEMO_MODE === 'true' || (!configuredApiBase && !isLocalHost);
+export const HAS_CONFIGURED_BACKEND = Boolean(configuredApiBase) || isLocalHost;
+export const API_BASE = configuredApiBase || 'http://localhost:8000';
+export const STATIC_DEMO_MODE =
+  import.meta.env.VITE_DEMO_MODE === 'true' || !HAS_CONFIGURED_BACKEND;
+export const DEMO_MODE = STATIC_DEMO_MODE;
 
 const fetchOpts: RequestInit = {
   credentials: 'include', // send session cookie

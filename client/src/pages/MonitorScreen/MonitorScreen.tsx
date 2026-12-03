@@ -1,7 +1,9 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { useAuth } from '../../context/AuthContext';
+import { useBackendStatus } from '../../context/BackendStatusContext';
 import {
-  DEMO_MODE,
+  HAS_CONFIGURED_BACKEND,
+  STATIC_DEMO_MODE,
   fetchMonitoredRepos,
   connectEventStream,
   removeMonitoredRepo,
@@ -146,6 +148,7 @@ function formatTime(iso: string) {
 
 export default function MonitorScreen() {
   const { user } = useAuth();
+  const { isGuestMode, isChecking, checkBackend } = useBackendStatus();
   const [monitoredRepos, setMonitoredRepos] = useState<MonitoredRepo[]>([]);
   const [events, setEvents] = useState<SSEEvent[]>([]);
   const [isLoadingRepos, setIsLoadingRepos] = useState(true);
@@ -155,7 +158,7 @@ export default function MonitorScreen() {
 
   // Fetch data on mount
   useEffect(() => {
-    if (DEMO_MODE) {
+    if (isGuestMode) {
       setMonitoredRepos(DEMO_REPOS);
       setIsLoadingRepos(false);
       setEvents([]);
@@ -186,7 +189,7 @@ export default function MonitorScreen() {
     });
 
     return () => es.close();
-  }, []);
+  }, [isGuestMode]);
 
   // Auto-scroll logs
   useEffect(() => {
@@ -199,7 +202,7 @@ export default function MonitorScreen() {
   }, [events, activeFilter]);
 
   const handleRemoveRepo = async (fullName: string) => {
-    if (DEMO_MODE) {
+    if (isGuestMode) {
       setMonitoredRepos((prev) => prev.filter((r) => r.full_name !== fullName));
       return;
     }
@@ -223,13 +226,27 @@ export default function MonitorScreen() {
           <div className="monitor-header__content">
             <div>
               <div className="monitor-header__title-group">
-                <span className="monitor-header__badge">{DEMO_MODE ? 'Demo' : 'Live'}</span>
+                <span className="monitor-header__badge">
+                  {isGuestMode ? 'Guest Simulation' : 'Live'}
+                </span>
+                {isGuestMode && HAS_CONFIGURED_BACKEND && !STATIC_DEMO_MODE && (
+                  <button
+                    type="button"
+                    onClick={() => void checkBackend()}
+                    disabled={isChecking}
+                    className="monitor-header__badge"
+                    style={{ cursor: isChecking ? 'wait' : 'pointer', opacity: isChecking ? 0.6 : 0.85 }}
+                    title="Check if the backend is back online"
+                  >
+                    {isChecking ? 'Checking...' : 'Retry Backend'}
+                  </button>
+                )}
                 <h2 className="monitor-header__title">
                   {user?.name ?? user?.login ?? 'Dashboard'}
                 </h2>
               </div>
               <p className="monitor-header__desc">
-                {DEMO_MODE ? 'Sample replay' : 'Monitoring'} {monitoredRepos.length} active repository · {events.length} events streamed
+                {isGuestMode ? 'Sample replay' : 'Monitoring'} {monitoredRepos.length} active repository · {events.length} events streamed
               </p>
             </div>
           </div>
@@ -247,7 +264,7 @@ export default function MonitorScreen() {
                </div>
                <h3 className="text-xl font-bold text-on-surface uppercase tracking-tight">No metrics in the monitor dashboard</h3>
                <p className="mt-2 text-on-surface-variant text-sm max-w-sm">
-                 {DEMO_MODE ? 'Demo repositories were removed. Refresh the page to replay the sample workflow.' : 'Initialize a GitHub repository to see live metrics and pipeline health here.'}
+                 {isGuestMode ? 'Demo repositories were removed. Refresh the page to replay the sample workflow.' : 'Initialize a GitHub repository to see live metrics and pipeline health here.'}
                </p>
                <a href="/init" className="mt-8 px-12 py-4 bg-primary text-white text-xs font-black rounded-xl uppercase tracking-widest no-underline hover:bg-primary-container transition-all shadow-lg shadow-primary/25 inline-flex items-center justify-center min-w-[240px]">
                  Start Integration

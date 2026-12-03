@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, useNavigate, useLocation, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { BackendStatusProvider } from './context/BackendStatusContext';
 import { Toaster } from 'sonner';
 import LoadingScreen from './components/LoadingScreen/LoadingScreen';
 import LandingPage from './pages/LandingPage/LandingPage';
@@ -106,9 +107,11 @@ const AppRoutes: React.FC = () => {
 
 const App: React.FC = () => (
   <BrowserRouter>
-    <AuthProvider>
-      <AppRoutes />
-    </AuthProvider>
+    <BackendStatusProvider>
+      <AuthProvider>
+        <AppRoutes />
+      </AuthProvider>
+    </BackendStatusProvider>
   </BrowserRouter>
 );
 

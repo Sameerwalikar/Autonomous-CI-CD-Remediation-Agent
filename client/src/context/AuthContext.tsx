@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { DEMO_MODE, fetchCurrentUser, logout as apiLogout } from '../api/api';
+import { fetchCurrentUser, logout as apiLogout } from '../api/api';
+import { useBackendStatus } from './BackendStatusContext';
 import type { User } from '../api/api';
 
 // ── Types ──────────────────────────────────────────────────────────────────
@@ -21,12 +22,18 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 // ── Provider ───────────────────────────────────────────────────────────────
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { status: backendStatus, isGuestMode } = useBackendStatus();
   const [user, setUser] = useState<User | null>(null);
   const [repos, setRepos] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   const refetch = useCallback(async (): Promise<void> => {
-    if (DEMO_MODE) {
+    if (backendStatus === 'checking') {
+      setIsLoading(true);
+      return;
+    }
+
+    if (isGuestMode) {
       setUser({
         id: 'demo-user',
         login: 'interviewer-demo',
@@ -69,11 +76,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [backendStatus, isGuestMode]);
 
 
   const logout = useCallback(async (): Promise<void> => {
-    if (DEMO_MODE) {
+    if (isGuestMode) {
       window.location.href = '/';
       return;
     }
@@ -87,7 +94,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setRepos([]);
       window.location.href = '/';
     }
-  }, []);
+  }, [isGuestMode]);
 
   // Check session on mount
   useEffect(() => {
